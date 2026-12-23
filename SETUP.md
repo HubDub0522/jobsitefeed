@@ -19,7 +19,7 @@ scripts/deliver.js                                   daily member email + CSV (r
 npx wrangler dev --port 8788
 ```
 
-Without `RESEND_API_KEY`, `/api/sample` returns the email HTML instead of sending it.
+Put `DEV = "1"` in `.dev.vars` (gitignored). Then, without `RESEND_API_KEY`, `/api/sample` returns the email HTML instead of sending it.
 
 ## Go-live checklist (owner)
 

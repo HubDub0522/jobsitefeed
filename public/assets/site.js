@@ -14,6 +14,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fmtDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 let rawShown = false;
+function showRaw(raw) {
+  if (rawShown) return;
+  for (const k of ['permits', 'cases', 'businesses']) {
+    const el = document.querySelector(`[data-raw="${k}"]`);
+    if (el) el.textContent = raw[k].toLocaleString('en-US');
+  }
+  rawShown = true;
+}
 
 async function loadTrade(trade) {
   $('#p-pitch').textContent = PITCH[trade];
@@ -22,13 +30,7 @@ async function loadTrade(trade) {
     const r = await fetch(`/api/preview?trade=${trade}`);
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
-    if (!rawShown) {
-      for (const k of ['permits', 'cases', 'businesses']) {
-        const el = document.querySelector(`[data-raw="${k}"]`);
-        if (el) el.textContent = d.raw[k].toLocaleString('en-US');
-      }
-      rawShown = true;
-    }
+    showRaw(d.raw);
     const c = d.counts[trade];
     $('#p-total').textContent = c.total;
     $('#p-chips').innerHTML = [['permit', 'permits'], ['code', 'code cases'], ['business', 'new businesses']]
@@ -54,12 +56,14 @@ document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', (
   const sel = $('#f-trade');
   if (!sel.value) sel.value = tab.dataset.trade;
 }));
-loadTrade('landscaping');
+// Metro page: live lead preview. Home page: just the live stats.
+if ($('#p-leads')) loadTrade('landscaping');
+else if ($('[data-raw]')) fetch('/api/preview?trade=landscaping').then(r => r.json()).then(d => showRaw(d.raw)).catch(() => {});
 
 // Checkout: until the Stripe link exists, the button sends people to the free sample instead.
-if (CHECKOUT_URL) $('#checkout-btn').href = CHECKOUT_URL;
+if (CHECKOUT_URL && $('#checkout-btn')) $('#checkout-btn').href = CHECKOUT_URL;
 
-$('#sample-form').addEventListener('submit', async e => {
+$('#sample-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.currentTarget, note = $('#form-note'), btn = f.querySelector('button');
   const data = Object.fromEntries(new FormData(f));
@@ -80,5 +84,29 @@ $('#sample-form').addEventListener('submit', async e => {
     note.classList.add('err');
   } finally {
     btn.disabled = false; btn.textContent = 'Send my free sample';
+  }
+});
+
+$('#waitlist-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.currentTarget, note = $('#waitlist-note'), btn = f.querySelector('button');
+  const data = Object.fromEntries(new FormData(f));
+  note.className = 'form-note';
+  if (!/^[^s@]+@[^s@]+.[^s@]{2,}$/.test(data.email)) { note.textContent = 'Please enter a valid email.'; note.classList.add('err'); return; }
+  if (!data.city.trim()) { note.textContent = 'Which city or metro do you work in?'; note.classList.add('err'); return; }
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    note.textContent = `You're on the list for ${data.city.trim()}. We'll email you when it opens.`;
+    note.classList.add('ok');
+    f.reset();
+    if (window.gtag) gtag('event', 'waitlist_signup', { city: data.city });
+  } catch (err) {
+    note.textContent = err.message || 'Something went wrong. Please try again.';
+    note.classList.add('err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Notify me';
   }
 });

@@ -24,10 +24,10 @@ export async function onRequestPost({ request, env }) {
   const html = renderDigest({ trade, leads, mode: 'sample', limit: 60, siteUrl: env.SITE_URL || new URL(request.url).origin });
   const subject = `Your free sample: ${leads.length} ${TRADES[trade].noun} leads in Orlando this week`;
 
-  // Local dev without a Resend key: hand the email back so it can be previewed.
+  // Local dev (DEV=1 in .dev.vars) without a Resend key: hand the email back so it can be previewed.
   // Live without a key: say so, instead of claiming an email went out.
   if (!env.RESEND_API_KEY) {
-    if (/^(localhost|127\.0\.0\.1)$/.test(new URL(request.url).hostname)) return json({ ok: true, dev: true, count: leads.length, html });
+    if (env.DEV) return json({ ok: true, dev: true, count: leads.length, html });
     return json({ error: 'Free samples switch on shortly. Email hello@jobsitefeed.com and we will send yours by hand.' }, 503);
   }
 

@@ -114,6 +114,25 @@ p { margin: 0; }
 .panel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-top: 1px solid var(--line); background: var(--bg-alt); border-radius: 0 0 var(--radius) var(--radius); }
 .panel-foot p { font-weight: 600; }
 
+/* home: hero buttons, metros, waitlist */
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px #475569; }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--hi); }
+.metros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+.metro { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; text-decoration: none; color: inherit; }
+.metro h3 { font-size: 20px; }
+.metro p { color: var(--ink-2); font-size: 15px; }
+.metro-badge { align-self: flex-start; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 4px 10px; border-radius: 99px; background: var(--hi); color: var(--hi-ink); }
+.metro-badge.soon { background: var(--bg-alt); color: var(--muted); border: 1px solid var(--line); }
+.metro-live { border: 2px solid var(--ink); box-shadow: var(--shadow); }
+.metro-ask { border-style: dashed; justify-content: center; }
+.metro-link { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: 15px; color: var(--hi-dark); }
+a.metro:hover .metro-link { text-decoration: underline; }
+.cta-band h2 { font-size: clamp(24px, 3vw, 32px); font-weight: 800; }
+.cta-sub { color: #cbd5e1; margin-top: 8px; }
+.signup-4 { grid-template-columns: 1.3fr 1fr 1fr auto; max-width: 860px; }
+.price-fine a { color: var(--ink-2); }
+
 /* steps + cards */
 .steps { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .steps li, .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
@@ -167,7 +186,8 @@ p { margin: 0; }
   .hero { padding: 48px 0 56px; }
   .hero-grid, .pricing { grid-template-columns: 1fr; gap: 32px; }
   .signup { grid-template-columns: 1fr; }
-  .steps, .cards { grid-template-columns: 1fr; }
+  .steps, .cards, .metros { grid-template-columns: 1fr; }
+  .signup-4 { grid-template-columns: 1fr; }
   .nav-links { display: none; }
   .nav-inner .btn { margin-left: auto; }
   .section { padding: 56px 0; }

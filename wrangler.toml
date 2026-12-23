@@ -3,10 +3,16 @@ name = "jobsitefeed"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+# Attaches the domain on deploy (no dashboard step). www redirects to the bare domain in worker.js.
+routes = [
+  { pattern = "jobsitefeed.com", custom_domain = true },
+  { pattern = "www.jobsitefeed.com", custom_domain = true },
+]
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true # so www. can redirect before any page is served
 
 [vars]
 FROM_EMAIL = "JobsiteFeed <samples@jobsitefeed.com>"
