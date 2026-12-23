@@ -2,10 +2,10 @@
 const CHECKOUT_URL = 'https://buy.stripe.com/3cI8wRfFRd0j5AX4lBb7y00';
 
 const PITCH = {
-  landscaping: 'Overgrown-lot and tree violations, new homes that need sod and irrigation, and new businesses that need a maintenance contract.',
+  landscaping: 'Overgrown-lot and tree violations, new custom homes that need sod and irrigation, and new commercial properties that need a maintenance contract.',
   roofing: 'Roof permits (the neighbors often have roofs the same age), additions with new rooflines, and housing cases citing roof leaks or water damage.',
-  pools: 'New pool and screen enclosure permits, new homes in pool-heavy neighborhoods, and pool violations the owner has to fix.',
-  hvac: 'Electrical, mechanical and gas permits, new construction, additions, solar and generator projects, and new businesses that need service contracts.',
+  pools: 'New pools going in (screen enclosures and weekly service), new homes under construction, commercial pool projects, and pool violations the owner has to fix.',
+  hvac: 'Housing cases for no A/C or bad wiring, new custom homes and commercial buildings, additions, new roofs and pools (solar and pool heat pump openings), and new businesses that need service agreements.',
 };
 const KIND = { permit: 'Permit', code: 'Code case', business: 'New business' };
 
