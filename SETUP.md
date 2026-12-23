@@ -1,21 +1,22 @@
 # JobsiteFeed setup
 
-Static site + Cloudflare Pages Functions. Live data comes from City of Orlando open data (no key needed).
+Static site + a Cloudflare Worker for the API. Live data comes from City of Orlando open data (no key needed).
 
 ```
 public/                                              static site (pages, css, js, favicon)
-functions/api/preview.js                             GET  live masked preview for the landing page
-functions/api/sample.js                              POST emails a free 7-day sample + notifies the owner
+worker.js                                            routes /api/* to api/, everything else to public/
+api/preview.js                                       GET  live masked preview for the landing page
+api/sample.js                                        POST emails a free 7-day sample + notifies the owner
 lib/orlando.js                                       fetches + tags Orlando permits, code cases, new businesses
 lib/email.js                                         email template + Resend sender
-wrangler.toml                                        Pages config: output dir public/, FROM_EMAIL, SITE_URL
+wrangler.toml                                        Worker config: static assets in public/, FROM_EMAIL, SITE_URL
 scripts/deliver.js                                   daily member email + CSV (run by .github/workflows/deliver.yml)
 ```
 
 ## Run locally
 
 ```
-npx wrangler pages dev --port 8788
+npx wrangler dev --port 8788
 ```
 
 Without `RESEND_API_KEY`, `/api/sample` returns the email HTML instead of sending it.
@@ -25,9 +26,9 @@ Without `RESEND_API_KEY`, `/api/sample` returns the email HTML instead of sendin
 1. **Domain**: register `jobsitefeed.com` at Cloudflare Registrar.
 2. **Mailbox**: Google Workspace (or Cloudflare Email Routing to forward `hello@` to Gmail for free at first).
 3. **GitHub**: push this folder to a new private repo.
-4. **Cloudflare Pages**: Workers & Pages > Create > **Pages** tab (not Workers) > Import an existing Git repository > pick the repo. Framework preset: None. Build command: empty. Output directory comes from `wrangler.toml` (`public`). Add the custom domain `jobsitefeed.com`.
+4. **Cloudflare Worker**: Workers & Pages > Create application > Import a repository > pick the repo. Build command: empty. Deploy command: `npx wrangler deploy` (the default). Then the Worker's Settings > Domains & Routes > Add > Custom domain `jobsitefeed.com`.
 5. **Resend**: add the domain `jobsitefeed.com`, add the DNS records it shows (one click on Cloudflare), create an API key.
-6. **Secrets** (Pages > Settings > Variables and Secrets, Production, type Secret). `FROM_EMAIL` and `SITE_URL` live in `wrangler.toml`.
+6. **Secrets** (Worker > Settings > Variables and Secrets, type Secret). `FROM_EMAIL` and `SITE_URL` live in `wrangler.toml`.
    - `RESEND_API_KEY` = the Resend key
    - `OWNER_EMAIL` = where new sample requests get reported
 7. **Stripe**: create a separate account named JobsiteFeed (so card statements say JOBSITEFEED).

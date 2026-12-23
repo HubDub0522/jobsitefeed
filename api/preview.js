@@ -1,6 +1,6 @@
 // GET /api/preview?trade=landscaping
 // Live, masked preview of the last 7 days for the landing page.
-import { fetchLeads, forTrade, countByTrade, mask, isTrade } from '../../lib/orlando.js';
+import { fetchLeads, forTrade, countByTrade, mask, isTrade } from '../lib/orlando.js';
 
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...headers } });

@@ -1,7 +1,12 @@
-# Cloudflare Pages config. Static site is public/; functions/ and lib/ stay private.
+# Cloudflare Worker config. Static site is public/; api/ and lib/ run on the server and are never served as files.
 name = "jobsitefeed"
-pages_build_output_dir = "public"
+main = "worker.js"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [vars]
 FROM_EMAIL = "JobsiteFeed <samples@jobsitefeed.com>"

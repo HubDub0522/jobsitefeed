@@ -1,7 +1,7 @@
 // POST /api/sample  { email, trade, company?, website? (honeypot) }
 // Emails the visitor a free 7-day sample for their trade and notifies the owner of the new lead.
-import { fetchLeads, forTrade, isTrade, TRADES } from '../../lib/orlando.js';
-import { renderDigest, sendEmail, esc } from '../../lib/email.js';
+import { fetchLeads, forTrade, isTrade, TRADES } from '../lib/orlando.js';
+import { renderDigest, sendEmail, esc } from '../lib/email.js';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
