@@ -9,7 +9,7 @@
 // Flags: --dry-run (send nothing, write HTML previews to .preview/), --to=email (only this member),
 //        --resend-today (count today's already-sent records as new again; pair with --to after a failed send)
 import fs from 'node:fs';
-import { fetchLeads, forTrade, groupSubdivisions, isTrade, leadKey, TRADES } from '../lib/orlando.js';
+import { addOwners, fetchLeads, forTrade, groupSubdivisions, isTrade, leadKey, TRADES } from '../lib/orlando.js';
 import { renderDigest, leadsCsv, sendEmail, esc } from '../lib/email.js';
 
 const env = process.env;
@@ -90,6 +90,7 @@ const state = prior || { seen: {}, members: {} };
 const today = etDate();
 
 const { all } = await fetchLeads(10); // 10 days: code cases can land in the city data a few days late
+await addOwners(all);
 // First run (or lost state): only yesterday-and-later counts as new, so nobody gets a week of "new" leads.
 const fresh = all.filter(l => {
   if (!prior) return l.date >= etDate(1);
@@ -116,7 +117,7 @@ for (const m of members) {
   const subject = welcome
     ? `Welcome to JobsiteFeed: ${leads.length} ${t.noun} leads from the last 7 days`
     : `${leads.length} new ${t.noun} leads in Orlando`;
-  const csv = { filename: `jobsitefeed-${m.trade}-${today}.csv`, content: leadsCsv(rows) };
+  const csv = { filename: `jobsitefeed-${m.trade}-${today}.csv`, content: leadsCsv(rows, m.trade) };
 
   if (DRY) {
     fs.mkdirSync('.preview', { recursive: true });
