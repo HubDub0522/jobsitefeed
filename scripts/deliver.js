@@ -109,25 +109,26 @@ for (const m of members) {
   // New members get the last 7 days as a welcome. On a first run, only the ones who joined in the last 3 days.
   const welcome = !state.members[m.id] && (prior || Date.now() - m.startedAt < 3 * 864e5);
   const rows = welcome ? forTrade(all.filter(l => l.date >= etDate(7)), m.trade) : freshByTrade[m.trade];
-  if (!rows.length) continue; // quiet day for this trade; tomorrow's email picks up anything that lands late
+  // A quiet day still gets a short email, so members never wonder whether the feed broke.
+  const weekCount = groupSubdivisions(forTrade(all.filter(l => l.date >= etDate(7)), m.trade)).length;
 
   const t = TRADES[m.trade];
   const leads = groupSubdivisions(rows).sort((a, b) => b.date.localeCompare(a.date));
-  const html = renderDigest({ trade: m.trade, leads, mode: welcome ? 'welcome' : 'daily', siteUrl: env.SITE_URL, manageUrl: env.MANAGE_URL });
+  const html = renderDigest({ trade: m.trade, leads, mode: welcome ? 'welcome' : 'daily', siteUrl: env.SITE_URL, manageUrl: env.MANAGE_URL, weekCount });
   const subject = welcome
-    ? `Welcome to JobsiteFeed: ${leads.length} ${t.noun} leads from the last 7 days`
-    : `${leads.length} new ${t.noun} leads in Orlando`;
-  const csv = { filename: `jobsitefeed-${m.trade}-${today}.csv`, content: leadsCsv(rows, m.trade) };
+    ? (leads.length ? `Welcome to JobsiteFeed: ${leads.length} ${t.noun} leads from the last 7 days` : 'Welcome to JobsiteFeed')
+    : leads.length ? `${leads.length} new ${t.noun} leads in Orlando` : `No new ${t.noun} leads in Orlando today`;
+  const csv = rows.length ? { filename: `jobsitefeed-${m.trade}-${today}.csv`, content: leadsCsv(rows, m.trade) } : null;
 
   if (DRY) {
     fs.mkdirSync('.preview', { recursive: true });
     fs.writeFileSync(`.preview/${m.email.replace(/[^a-z0-9]+/g, '_')}-${m.trade}.html`, html);
-    fs.writeFileSync(`.preview/${csv.filename}`, csv.content);
+    if (csv) fs.writeFileSync(`.preview/${csv.filename}`, csv.content);
     sent.push({ ...m, count: leads.length, welcome });
     continue;
   }
   try {
-    await sendEmail(env, { to: m.email, subject, html, replyTo: env.OWNER_EMAIL, attachments: [csv] });
+    await sendEmail(env, { to: m.email, subject, html, replyTo: env.OWNER_EMAIL, attachments: csv ? [csv] : undefined });
     state.members[m.id] ||= today;
     sent.push({ ...m, count: leads.length, welcome });
   } catch (e) {
@@ -153,7 +154,7 @@ const lines = [
   `${DRY ? 'DRY RUN. ' : ''}${prior ? '' : 'First run (no saved state): only leads dated yesterday or later counted as new. '}${fresh.length} new records today.`,
   ...Object.entries(freshByTrade).map(([t, ls]) => `${TRADES[t].short}: ${ls.length} new`),
   `Members: ${members.length}. Emailed: ${sent.length}${failed.length ? `. FAILED: ${failed.length}` : ''}.`,
-  ...sent.map(m => `  sent ${m.email} (${m.trade}${m.welcome ? ', welcome' : ''}): ${m.count} leads`),
+  ...sent.map(m => `  sent ${m.email} (${m.trade}${m.welcome ? ', welcome' : ''}): ${m.count ? `${m.count} leads` : 'no new leads (quiet-day notice)'}`),
   ...failed.map(m => `  FAILED ${m.email} (${m.trade}): ${m.error}`),
   ...warnings.map(w => `  warning: ${w}`),
 ];
