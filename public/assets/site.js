@@ -1,5 +1,5 @@
 // Stripe Payment Link for the $49/mo founding plan. Paste it here once it exists in Stripe.
-const CHECKOUT_URL = '';
+const CHECKOUT_URL = 'https://buy.stripe.com/3cI8wRfFRd0j5AX4lBb7y00';
 
 const PITCH = {
   landscaping: 'Overgrown-lot and tree violations, new homes that need sod and irrigation, and new businesses that need a maintenance contract.',
