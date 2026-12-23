@@ -128,7 +128,9 @@ for (const m of members) {
     continue;
   }
   try {
-    await sendEmail(env, { to: m.email, subject, html, replyTo: env.OWNER_EMAIL, attachments: csv ? [csv] : undefined });
+    // Recurring mail with an unsubscribe header gets a little more trust from Gmail and Yahoo.
+    const unsubscribe = [`<mailto:${env.OWNER_EMAIL || 'hello@jobsitefeed.com'}?subject=Cancel%20my%20JobsiteFeed>`, env.MANAGE_URL && `<${env.MANAGE_URL}>`].filter(Boolean).join(', ');
+    await sendEmail(env, { to: m.email, subject, html, replyTo: env.OWNER_EMAIL, attachments: csv ? [csv] : undefined, headers: { 'List-Unsubscribe': unsubscribe } });
     state.members[m.id] ||= today;
     sent.push({ ...m, count: leads.length, welcome });
   } catch (e) {
