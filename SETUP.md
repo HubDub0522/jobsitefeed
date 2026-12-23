@@ -26,7 +26,7 @@ Put `DEV = "1"` in `.dev.vars` (gitignored). Then, without `RESEND_API_KEY`, `/a
 1. **Domain**: register `jobsitefeed.com` at Cloudflare Registrar.
 2. **Mailbox**: Google Workspace (or Cloudflare Email Routing to forward `hello@` to Gmail for free at first).
 3. **GitHub**: push this folder to a new private repo.
-4. **Cloudflare Worker**: Workers & Pages > Create application > Import a repository > pick the repo. Build command: empty. Deploy command: `npx wrangler deploy` (the default). Then the Worker's Settings > Domains & Routes > Add > Custom domain `jobsitefeed.com`.
+4. **Cloudflare Worker**: Workers & Pages > Create application > Import a repository > pick the repo. Build command: empty. Deploy command: `npx wrangler deploy` (the default). `jobsitefeed.com` and `www` are attached automatically by the `routes` in `wrangler.toml` on each deploy.
 5. **Resend**: add the domain `jobsitefeed.com`, add the DNS records it shows (one click on Cloudflare), create an API key.
 6. **Secrets** (Worker > Settings > Variables and Secrets, type Secret). `FROM_EMAIL` and `SITE_URL` live in `wrangler.toml`.
    - `RESEND_API_KEY` = the Resend key
