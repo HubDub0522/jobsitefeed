@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   try { leads = forTrade((await fetchLeads(7)).leads, trade); }
   catch { return json({ error: 'The city data source is not responding. Try again in a minute.' }, 502); }
 
-  const html = renderDigest({ trade, leads, sample: true, siteUrl: env.SITE_URL || new URL(request.url).origin });
+  const html = renderDigest({ trade, leads, mode: 'sample', limit: 60, siteUrl: env.SITE_URL || new URL(request.url).origin });
   const subject = `Your free sample: ${leads.length} ${TRADES[trade].noun} leads in Orlando this week`;
 
   // Local dev without a Resend key: hand the email back so it can be previewed.

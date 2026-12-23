@@ -1,0 +1,69 @@
+name: Daily member delivery
+
+on:
+  schedule:
+    - cron: '0 10 * * *' # 5am EST / 6am EDT, leaves room for GitHub's schedule delays before 7am
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (send nothing)'
+        type: boolean
+        default: true
+      to:
+        description: 'Only this member email (optional)'
+        required: false
+      resend_today:
+        description: "Resend today's leads (use with a member email after a failed send)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deliver
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Restore sent-leads memory
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: delivery-state-${{ github.run_id }}
+          restore-keys: delivery-state-
+      - name: Deliver
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          STRIPE_SECRET: ${{ secrets.STRIPE_SECRET }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          COMP_MEMBERS: ${{ secrets.COMP_MEMBERS }}
+          MANAGE_URL: ${{ vars.MANAGE_URL }}
+          FROM_EMAIL: 'JobsiteFeed <feed@jobsitefeed.com>'
+          SITE_URL: 'https://jobsitefeed.com'
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          ONLY_TO: ${{ inputs.to }}
+          RESEND_TODAY: ${{ inputs.resend_today }}
+        run: |
+          args=()
+          [ "$DRY" = "true" ] && args+=(--dry-run)
+          [ -n "$ONLY_TO" ] && args+=("--to=$ONLY_TO")
+          [ "$RESEND_TODAY" = "true" ] && args+=(--resend-today)
+          node scripts/deliver.js "${args[@]}"
+      - name: Keep dry-run previews
+        if: always() && hashFiles('.preview/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: email-previews
+          path: .preview
+          retention-days: 7
+      - name: Save sent-leads memory
+        if: always() && hashFiles('.state/delivery.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: delivery-state-${{ github.run_id }}
