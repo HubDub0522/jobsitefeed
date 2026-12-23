@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobsiteFeed | Orlando permits, code cases and new businesses for contractors</title>
+  <meta name="description" content="Every morning, JobsiteFeed emails Orlando contractors the new permits, code violations and business openings that fit their trade. Landscaping, roofing, pools, HVAC, electrical and solar.">
+  <meta property="og:title" content="JobsiteFeed: know about the job before your competitors do">
+  <meta property="og:description" content="Orlando permits, code violations and new businesses, filtered for your trade and emailed every morning.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a href="/" class="logo" aria-label="JobsiteFeed home"><span class="logo-mark" aria-hidden="true"></span><span>Jobsite<b>Feed</b></span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#trades">See the leads</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#start" class="btn btn-sm">Free sample</a>
+  </div>
+</header>
+
+<section class="hero" id="start">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Now covering Orlando, FL</p>
+      <h1>Know about the job before your competitors do.</h1>
+      <p class="lede">Every morning we pull the City of Orlando's new permits, code violations and business openings, and email you only the ones that fit your trade. With addresses, owner names and contractor phone numbers.</p>
+      <form class="signup" id="sample-form" novalidate>
+        <label class="sr" for="f-email">Work email</label>
+        <input id="f-email" name="email" type="email" placeholder="you@yourcompany.com" autocomplete="email" required>
+        <label class="sr" for="f-trade">Your trade</label>
+        <select id="f-trade" name="trade" required>
+          <option value="">Your trade...</option>
+          <option value="landscaping">Landscaping &amp; lawn</option>
+          <option value="roofing">Roofing</option>
+          <option value="pools">Pools &amp; screen enclosures</option>
+          <option value="hvac">HVAC, electrical &amp; solar</option>
+        </select>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn" type="submit">Send my free sample</button>
+      </form>
+      <p class="form-note" id="form-note">Free: the last 7 days of leads for your trade, sent to your inbox now. No card needed.</p>
+    </div>
+    <aside class="live" aria-live="polite">
+      <p class="live-title">Orlando, last 7 days</p>
+      <div class="live-stat"><strong data-raw="permits">...</strong><span>permits issued</span></div>
+      <div class="live-stat"><strong data-raw="cases">...</strong><span>code enforcement cases</span></div>
+      <div class="live-stat"><strong data-raw="businesses">...</strong><span>new businesses</span></div>
+      <p class="live-foot">Live from official City of Orlando records</p>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="trades">
+  <div class="wrap">
+    <h2>See this week's leads for your trade</h2>
+    <p class="section-lede">This is real data from the last 7 days. Addresses, owners and phone numbers are hidden here and included in full for members.</p>
+    <div class="tabs" role="tablist" aria-label="Trades">
+      <button role="tab" class="tab" data-trade="landscaping" aria-selected="true">Landscaping</button>
+      <button role="tab" class="tab" data-trade="roofing" aria-selected="false">Roofing</button>
+      <button role="tab" class="tab" data-trade="pools" aria-selected="false">Pools</button>
+      <button role="tab" class="tab" data-trade="hvac" aria-selected="false">HVAC / Electrical / Solar</button>
+    </div>
+    <div class="panel" role="tabpanel">
+      <div class="panel-head">
+        <p class="panel-count"><strong id="p-total">...</strong> leads in the last 7 days</p>
+        <p class="chips" id="p-chips"></p>
+      </div>
+      <p class="trade-pitch" id="p-pitch"></p>
+      <ul class="leads" id="p-leads"><li class="lead lead-loading">Loading live data...</li></ul>
+      <div class="panel-foot">
+        <p>Want the full list with addresses and contacts?</p>
+        <a href="#start" class="btn btn-sm">Get the free sample</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="step-n">1</span><h3>Pick your trade</h3><p>Landscaping, roofing, pools, or HVAC, electrical and solar. We only send what fits your work.</p></li>
+      <li><span class="step-n">2</span><h3>We check the city every day</h3><p>Permits, code enforcement cases and new business licenses, pulled from official City of Orlando records each morning.</p></li>
+      <li><span class="step-n">3</span><h3>One email by 7am</h3><p>New leads only, with addresses, owners, contractors and phone numbers where the city publishes them. Plus a CSV for your CRM.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>The data is public. Using it is the hard part.</h2>
+    <div class="cards">
+      <div class="card"><h3>Hear about it first</h3><p>A code violation means the owner has to fix it. A new home permit means sod, a pool, screens and HVAC are coming. You find out before the job ever hits a lead site.</p></div>
+      <div class="card"><h3>No bidding, no per-lead fees</h3><p>One flat monthly price for every lead in your trade. Not shared leads sold to five contractors at once for $50 each.</p></div>
+      <div class="card"><h3>Straight from the source</h3><p>Official city records, refreshed daily. Not scraped reviews, guesses or stale lists bought from a broker.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="pricing">
+  <div class="wrap pricing">
+    <div>
+      <h2>Simple pricing</h2>
+      <p class="section-lede">One customer job pays for years of JobsiteFeed. Try the free sample first, then lock in the founding price.</p>
+      <p class="pricing-note">Founding pricing is limited to the first 25 Orlando members.</p>
+    </div>
+    <div class="price-card">
+      <p class="price-label">Founding member</p>
+      <p class="price"><span class="price-was">$99</span> $49<span>/mo</span></p>
+      <p class="price-sub">Locked in for as long as you stay subscribed.</p>
+      <ul class="checks">
+        <li>Daily email by 7am with only new leads</li>
+        <li>Every permit, code case and new business for your trade</li>
+        <li>Owner names, contractor phones and business emails where the city publishes them</li>
+        <li>CSV download for your CRM</li>
+        <li>Cancel anytime. No contract.</li>
+      </ul>
+      <a href="#start" class="btn btn-block" id="checkout-btn">Become a founding member</a>
+      <p class="price-fine">Secure checkout by Stripe.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap faq">
+    <h2>Questions</h2>
+    <details><summary>Where does the data come from?</summary><p>Official public records published by the City of Orlando: building, pool, roofing, electrical and mechanical permits, code enforcement cases, and business tax receipts for new businesses. We check them every morning.</p></details>
+    <details><summary>What area do you cover?</summary><p>The City of Orlando today. Orange County, Winter Park, Kissimmee and the rest of Central Florida are next. Tell us where you work and we'll prioritize it.</p></details>
+    <details><summary>Are the leads exclusive?</summary><p>No. They're public records, delivered faster and filtered for your trade. The advantage is speed and focus: most of your competitors never look at them.</p></details>
+    <details><summary>How should I reach out?</summary><p>That's up to you. Mailers, door hangers and stopping by in person are the most common. If you call or text homeowners, follow the Do Not Call rules like you would for any other marketing.</p></details>
+    <details><summary>Can I try it before paying?</summary><p>Yes. The free sample is the real thing: every lead for your trade from the last 7 days, sent to your inbox.</p></details>
+    <details><summary>Can I cancel?</summary><p>Yes, anytime, with no contract and no fees. Your founding price stays as long as you stay subscribed.</p></details>
+    <details><summary>Who's behind this?</summary><p>JobsiteFeed is a small independent business based in Florida. Questions go straight to the founder at <a href="mailto:hello@jobsitefeed.com">hello@jobsitefeed.com</a>.</p></details>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <h2>See what you've been missing this week.</h2>
+    <a href="#start" class="btn">Send my free sample</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>&copy; 2026 JobsiteFeed &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="mailto:hello@jobsitefeed.com">hello@jobsitefeed.com</a></p>
+    <p class="footer-fine">JobsiteFeed is an independent service and is not affiliated with the City of Orlando.</p>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

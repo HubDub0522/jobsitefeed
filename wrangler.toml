@@ -1,0 +1,8 @@
+# Cloudflare Pages config. Static site is public/; functions/ and lib/ stay private.
+name = "jobsitefeed"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+[vars]
+FROM_EMAIL = "JobsiteFeed <samples@jobsitefeed.com>"
+SITE_URL = "https://jobsitefeed.com"

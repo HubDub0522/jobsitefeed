@@ -1,0 +1,84 @@
+// Stripe Payment Link for the $49/mo founding plan. Paste it here once it exists in Stripe.
+const CHECKOUT_URL = '';
+
+const PITCH = {
+  landscaping: 'Overgrown-lot and tree violations, new homes that need sod and irrigation, and new businesses that need a maintenance contract.',
+  roofing: 'Roof permits (the neighbors often have roofs the same age), additions with new rooflines, and housing cases citing roof leaks or water damage.',
+  pools: 'New pool and screen enclosure permits, new homes in pool-heavy neighborhoods, and pool violations the owner has to fix.',
+  hvac: 'Electrical, mechanical and gas permits, new construction, additions, solar and generator projects, and new businesses that need service contracts.',
+};
+const KIND = { permit: 'Permit', code: 'Code case', business: 'New business' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+let rawShown = false;
+
+async function loadTrade(trade) {
+  $('#p-pitch').textContent = PITCH[trade];
+  $('#p-leads').innerHTML = '<li class="lead lead-loading">Loading live data...</li>';
+  try {
+    const r = await fetch(`/api/preview?trade=${trade}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    if (!rawShown) {
+      for (const k of ['permits', 'cases', 'businesses']) {
+        const el = document.querySelector(`[data-raw="${k}"]`);
+        if (el) el.textContent = d.raw[k].toLocaleString('en-US');
+      }
+      rawShown = true;
+    }
+    const c = d.counts[trade];
+    $('#p-total').textContent = c.total;
+    $('#p-chips').innerHTML = [['permit', 'permits'], ['code', 'code cases'], ['business', 'new businesses']]
+      .filter(([k]) => c[k]).map(([k, label]) => `<span class="chip">${c[k]} ${label}</span>`).join('');
+    $('#p-leads').innerHTML = d.items.length ? d.items.map(l => `
+      <li class="lead">
+        <span class="lead-kind ${l.kind}">${KIND[l.kind]}</span>
+        <div>
+          <div class="lead-what">${esc(l.what)}</div>
+          <div class="lead-meta">${esc(l.address)}${l.neighborhood ? ' &middot; ' + esc(l.neighborhood) : ''}${l.value ? ' &middot; ' + esc(l.value) : ''} &middot; ${fmtDate(l.date)}</div>
+          ${l.owner || l.phone || l.email ? `<div class="lead-meta">${[l.owner && 'Owner: <span class="lead-hidden">' + esc(l.owner) + '</span>', l.contractor && 'Contractor: ' + esc(l.contractor), l.phone && 'Phone: <span class="lead-hidden">' + esc(l.phone) + '</span>', l.email && 'Email: <span class="lead-hidden">' + esc(l.email) + '</span>'].filter(Boolean).join(' &middot; ')}</div>` : ''}
+          <div class="lead-why">${esc(l.why)}</div>
+        </div>
+      </li>`).join('') : '<li class="lead lead-loading">No leads for this trade in the last 7 days.</li>';
+  } catch (e) {
+    $('#p-leads').innerHTML = `<li class="lead lead-loading">${esc(e.message || 'Could not load live data.')}</li>`;
+  }
+}
+
+document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  loadTrade(tab.dataset.trade);
+  const sel = $('#f-trade');
+  if (!sel.value) sel.value = tab.dataset.trade;
+}));
+loadTrade('landscaping');
+
+// Checkout: until the Stripe link exists, the button sends people to the free sample instead.
+if (CHECKOUT_URL) $('#checkout-btn').href = CHECKOUT_URL;
+
+$('#sample-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.currentTarget, note = $('#form-note'), btn = f.querySelector('button');
+  const data = Object.fromEntries(new FormData(f));
+  note.className = 'form-note';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { note.textContent = 'Please enter a valid email.'; note.classList.add('err'); return; }
+  if (!data.trade) { note.textContent = 'Please pick your trade.'; note.classList.add('err'); return; }
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/sample', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    note.textContent = `Sent. ${d.count} leads are on their way to ${data.email}. Check your inbox (and spam, just in case).`;
+    note.classList.add('ok');
+    f.reset();
+    if (window.gtag) gtag('event', 'sample_request', { trade: data.trade });
+  } catch (err) {
+    note.textContent = err.message || 'Something went wrong. Please try again.';
+    note.classList.add('err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send my free sample';
+  }
+});
