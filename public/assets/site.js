@@ -2,10 +2,10 @@
 const CHECKOUT_URL = 'https://buy.stripe.com/3cI8wRfFRd0j5AX4lBb7y00';
 
 const PITCH = {
-  landscaping: 'Overgrown-lot and tree violations, new custom homes that need sod and irrigation, and new commercial properties that need a maintenance contract.',
-  roofing: 'Roof permits (the neighbors often have roofs the same age), additions with new rooflines, and housing cases citing roof leaks or water damage.',
-  pools: 'New pools going in (screen enclosures and weekly service), new homes under construction, commercial pool projects, and pool violations the owner has to fix.',
-  hvac: 'Housing cases for no A/C or bad wiring, new custom homes and commercial buildings, additions, new roofs and pools (solar and pool heat pump openings), and new businesses that need service agreements.',
+  landscaping: 'Overgrown-lot and tree violations, new custom homes that need sod and irrigation, and new commercial properties that need a maintenance contract, plus daily picks of lots cited again and again and new homeowners.',
+  roofing: 'Every reroof permit (the neighbors often have roofs the same age), additions with new rooflines, housing cases citing roof leaks, plus daily picks of homes whose last roof permit was 15 to 25 years ago.',
+  pools: 'New pools going in (screen enclosures and weekly service), new homes under construction, commercial pool projects, pool violations the owner has to fix, plus daily picks of pools built 12 to 25 years ago.',
+  hvac: 'Housing cases for no A/C or bad wiring, new custom homes and commercial buildings, additions, new roofs and pools (solar and pool heat pump openings), new businesses that need service agreements, plus daily picks of A/C systems 12 to 20 years old.',
 };
 const KIND = { permit: 'Permit', code: 'Code case', business: 'New business' };
 

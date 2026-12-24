@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import { addOwners, fetchLeads, forTrade, groupSubdivisions, isTrade, leadKey, TRADES } from '../lib/orlando.js';
 import { renderDigest, leadsCsv, sendEmail, esc } from '../lib/email.js';
+import { buildHistory, pickHistory } from '../lib/history.js';
 
 const env = process.env;
 const DRY = process.argv.includes('--dry-run');
@@ -104,6 +105,22 @@ const fresh = all.filter(l => {
   return !seenOn || (RESEND && seenOn === today);
 });
 
+// History lists (aging roofs, A/C, pools, new homeowners...): rebuilt weekly, kept beside the state in the cache.
+const HISTORY_FILE = '.state/history.json';
+let history = fs.existsSync(HISTORY_FILE) ? JSON.parse(fs.readFileSync(HISTORY_FILE, 'utf8')) : null;
+if (!history || Date.now() - Date.parse(history.builtAt) > 6.5 * 864e5) {
+  try {
+    history = await buildHistory();
+    fs.mkdirSync('.state', { recursive: true });
+    fs.writeFileSync(HISTORY_FILE, JSON.stringify(history));
+  } catch (e) {
+    warnings.push(`History lists not rebuilt (${e.message})${history ? ", using last week's" : ', so no picks today'}.`);
+  }
+}
+state.historySent ||= {}; // member id -> parcel ids already picked for them
+const rejected = new Set(state.rejected || []); // "list:parcel" that failed the appraiser check
+const verified = new Map(); // one appraiser check per home per run, shared across members
+
 let members = [...await stripeMembers(warnings), ...compMembers(warnings)];
 if (ONLY) members = members.filter(m => m.email === ONLY);
 
@@ -118,19 +135,27 @@ for (const m of members) {
   // A quiet day still gets a short email, so members never wonder whether the feed broke.
   const weekCount = groupSubdivisions(forTrade(all.filter(l => l.date >= etDate(7)), m.trade)).length;
 
+  const sentBefore = new Set(state.historySent[m.id] || []);
+  // Skip homes already in today's leads, too, so nothing shows up twice.
+  const skip = new Set([...sentBefore, ...rows.map(l => l.parcel).filter(Boolean)]);
+  const extras = history ? await pickHistory(history, m.trade, skip, rejected, verified) : [];
+
   const t = TRADES[m.trade];
   const leads = groupSubdivisions(rows).sort((a, b) => b.date.localeCompare(a.date));
-  const html = renderDigest({ trade: m.trade, leads, mode: welcome ? 'welcome' : 'daily', siteUrl: env.SITE_URL, manageUrl: env.MANAGE_URL, weekCount });
+  const html = renderDigest({ trade: m.trade, leads, mode: welcome ? 'welcome' : 'daily', siteUrl: env.SITE_URL, manageUrl: env.MANAGE_URL, weekCount, extras });
+  const picks = extras.length ? `, plus ${extras.length} prospects` : '';
   const subject = welcome
-    ? (leads.length ? `Welcome to JobsiteFeed: ${leads.length} ${t.noun} leads from the last 7 days` : 'Welcome to JobsiteFeed')
-    : leads.length ? `${leads.length} new ${t.noun} leads in Orlando` : `No new ${t.noun} leads in Orlando today`;
-  const csv = rows.length ? { filename: `jobsitefeed-${m.trade}-${today}.csv`, content: leadsCsv(rows, m.trade) } : null;
+    ? (leads.length ? `Welcome to JobsiteFeed: ${leads.length} ${t.noun} leads from the last 7 days${picks}` : 'Welcome to JobsiteFeed')
+    : leads.length ? `${leads.length} new ${t.noun} leads in Orlando${picks}`
+    : extras.length ? `${extras.length} ${t.noun} prospects in Orlando today` : `No new ${t.noun} leads in Orlando today`;
+  const csvRows = [...rows, ...extras];
+  const csv = csvRows.length ? { filename: `jobsitefeed-${m.trade}-${today}.csv`, content: leadsCsv(csvRows, m.trade) } : null;
 
   if (DRY) {
     fs.mkdirSync('.preview', { recursive: true });
     fs.writeFileSync(`.preview/${m.email.replace(/[^a-z0-9]+/g, '_')}-${m.trade}.html`, html);
     if (csv) fs.writeFileSync(`.preview/${csv.filename}`, csv.content);
-    sent.push({ ...m, count: leads.length, welcome });
+    sent.push({ ...m, count: leads.length, picks: extras.length, welcome });
     continue;
   }
   try {
@@ -138,7 +163,8 @@ for (const m of members) {
     const unsubscribe = [`<mailto:${env.OWNER_EMAIL || 'hello@jobsitefeed.com'}?subject=Cancel%20my%20JobsiteFeed>`, env.MANAGE_URL && `<${env.MANAGE_URL}>`].filter(Boolean).join(', ');
     await sendEmail(env, { to: m.email, subject, html, replyTo: env.OWNER_EMAIL, attachments: csv ? [csv] : undefined, headers: { 'List-Unsubscribe': unsubscribe } });
     state.members[m.id] ||= today;
-    sent.push({ ...m, count: leads.length, welcome });
+    state.historySent[m.id] = [...sentBefore, ...extras.map(l => l.parcel)];
+    sent.push({ ...m, count: leads.length, picks: extras.length, welcome });
   } catch (e) {
     failed.push({ ...m, error: e.message });
   }
@@ -153,6 +179,7 @@ if (!DRY && !ONLY) {
   for (const [k, d] of Object.entries(state.seen)) if (d < cutoff) delete state.seen[k];
   for (const m of members) if (!state.members[m.id] && !failed.some(f => f.id === m.id)) state.members[m.id] = today;
   state.deliveredOn = today;
+  state.rejected = [...rejected];
   fs.mkdirSync('.state', { recursive: true });
   fs.writeFileSync(STATE_FILE, JSON.stringify(state));
 }
@@ -163,7 +190,8 @@ const lines = [
   `${DRY ? 'DRY RUN. ' : ''}${prior ? '' : 'First run (no saved state): only leads dated yesterday or later counted as new. '}${fresh.length} new records today.`,
   ...Object.entries(freshByTrade).map(([t, ls]) => `${TRADES[t].short}: ${ls.length} new`),
   `Members: ${members.length}. Emailed: ${sent.length}${failed.length ? `. FAILED: ${failed.length}` : ''}.`,
-  ...sent.map(m => `  sent ${m.email} (${m.trade}${m.welcome ? ', welcome' : ''}): ${m.count ? `${m.count} leads` : 'no new leads (quiet-day notice)'}`),
+  ...sent.map(m => `  sent ${m.email} (${m.trade}${m.welcome ? ', welcome' : ''}): ${m.count ? `${m.count} leads` : 'no new leads'}, ${m.picks} picks`),
+  history ? `History lists built ${history.builtAt.slice(0, 10)}: ${Object.entries(history.lists).map(([k, v]) => `${k} ${v.length}`).join(', ')}.` : 'No history lists.',
   ...failed.map(m => `  FAILED ${m.email} (${m.trade}): ${m.error}`),
   ...warnings.map(w => `  warning: ${w}`),
 ];
