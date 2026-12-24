@@ -2,7 +2,9 @@ name: Daily member delivery
 
 on:
   schedule:
-    - cron: '0 10 * * *' # 5am EST / 6am EDT, leaves room for GitHub's schedule delays before 7am
+    # Backup only. Cloudflare's cron (worker.js) starts this at 10:00 UTC on the dot; GitHub's schedule can run hours
+    # late, and deliver.js skips the run if today's emails already went out.
+    - cron: '20 10 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

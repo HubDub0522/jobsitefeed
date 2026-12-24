@@ -89,6 +89,12 @@ const prior = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE,
 const state = prior || { seen: {}, members: {} };
 const today = etDate();
 
+// Two triggers start this job (Cloudflare's cron, and GitHub's schedule as a backup), so a full run sends once a day.
+if (!DRY && !ONLY && state.deliveredOn === today) {
+  console.log(`Already delivered today (${today}), nothing to do.`);
+  process.exit(0);
+}
+
 const { all } = await fetchLeads(10); // 10 days: code cases can land in the city data a few days late
 await addOwners(all);
 // First run (or lost state): only yesterday-and-later counts as new, so nobody gets a week of "new" leads.
@@ -146,6 +152,7 @@ if (!DRY && !ONLY) {
   const cutoff = etDate(KEEP_DAYS);
   for (const [k, d] of Object.entries(state.seen)) if (d < cutoff) delete state.seen[k];
   for (const m of members) if (!state.members[m.id] && !failed.some(f => f.id === m.id)) state.members[m.id] = today;
+  state.deliveredOn = today;
   fs.mkdirSync('.state', { recursive: true });
   fs.writeFileSync(STATE_FILE, JSON.stringify(state));
 }

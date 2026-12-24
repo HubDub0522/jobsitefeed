@@ -20,8 +20,8 @@ export async function onRequestPost({ request, env }) {
   let leads;
   try { leads = forTrade((await fetchLeads(7)).leads, trade); }
   catch { return json({ error: 'The city data source is not responding. Try again in a minute.' }, 502); }
-  // 3 data requests + 35 owner lookups + 2 emails stays under the Workers free plan's 50 subrequests.
-  await addOwners(leads, 35);
+  // 3 data requests + 40 owner lookups + 2 emails stays under the Workers free plan's 50 subrequests.
+  await addOwners(leads, 40);
 
   const html = renderDigest({ trade, leads, mode: 'sample', limit: 60, siteUrl: env.SITE_URL || new URL(request.url).origin });
   const subject = `Your free sample: ${leads.length} ${TRADES[trade].noun} leads in Orlando this week`;
